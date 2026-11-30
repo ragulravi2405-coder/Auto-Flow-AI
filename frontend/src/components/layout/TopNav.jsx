@@ -39,21 +39,23 @@ export default function TopNav({ onMenuClick }) {
   const title = PAGE_TITLES[location.pathname] || "AutoFlow AI";
 
   return (
-    <header className="h-14 bg-white border-b border-slate-200 flex items-center px-4 gap-4 sticky top-0 z-10">
+    <header className="h-14 bg-white border-b border-slate-200 flex items-center px-3 sm:px-4 gap-2 sm:gap-4 sticky top-0 z-20">
       {/* Mobile menu button */}
       <button
+        type="button"
         onClick={onMenuClick}
-        className="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+        aria-label="Open navigation menu"
+        className="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100 flex-shrink-0"
       >
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
-      <h1 className="text-sm font-semibold text-slate-900 flex-1">{title}</h1>
+      <h1 className="text-sm font-semibold text-slate-900 flex-1 min-w-0 truncate">{title}</h1>
 
-      <div className="flex items-center gap-3">
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Live · MongoDB + Groq AI
         </span>
@@ -61,6 +63,7 @@ export default function TopNav({ onMenuClick }) {
         {/* Notification bell */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => {
               const next = !notifOpen;
               setNotifOpen(next);
@@ -80,50 +83,55 @@ export default function TopNav({ onMenuClick }) {
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 top-10 w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-50">
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-900">Notifications</p>
-                {unread > 0 && (
-                  <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">
-                    {unread} new
-                  </span>
-                )}
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+              <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-14 sm:top-10 sm:w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-50">
+                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                  <p className="text-sm font-semibold text-slate-900">Notifications</p>
+                  {unread > 0 && (
+                    <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">
+                      {unread} new
+                    </span>
+                  )}
+                </div>
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                  {notifications.length === 0 ? (
+                    <p className="px-4 py-6 text-xs text-slate-400 text-center">No recent notifications.</p>
+                  ) : (
+                    notifications.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`px-4 py-3 ${!item.is_read ? "bg-indigo-50/50" : ""}`}
+                      >
+                        <p className="text-xs text-slate-700 leading-relaxed break-words">
+                          <span className="mr-1">{SEVERITY_ICONS[item.severity] || "ℹ️"}</span>
+                          {item.message}
+                        </p>
+                        <p className="text-[10px] text-slate-400 mt-1">{relativeTime(item.created_at)}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="px-4 py-2.5 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOpen(false);
+                      navigate("/activity");
+                    }}
+                    className="text-xs text-indigo-600 hover:underline font-medium"
+                  >
+                    View all activity →
+                  </button>
+                </div>
               </div>
-              <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                {notifications.length === 0 ? (
-                  <p className="px-4 py-6 text-xs text-slate-400 text-center">No recent notifications.</p>
-                ) : (
-                  notifications.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`px-4 py-3 ${!item.is_read ? "bg-indigo-50/50" : ""}`}
-                    >
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        <span className="mr-1">{SEVERITY_ICONS[item.severity] || "ℹ️"}</span>
-                        {item.message}
-                      </p>
-                      <p className="text-[10px] text-slate-400 mt-1">{relativeTime(item.created_at)}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="px-4 py-2 border-t border-slate-100">
-                <button
-                  onClick={() => {
-                    setNotifOpen(false);
-                    navigate("/activity");
-                  }}
-                  className="text-xs text-indigo-600 hover:underline font-medium"
-                >
-                  View all activity →
-                </button>
-              </div>
-            </div>
+            </>
           )}
         </div>
 
         {/* User avatar */}
         <button
+          type="button"
           onClick={() => navigate("/settings")}
           title={user?.name || "Account Settings"}
           className="h-8 w-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-semibold hover:bg-indigo-200 transition-colors"

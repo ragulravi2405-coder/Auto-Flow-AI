@@ -30,6 +30,7 @@ const DOC_ICONS = {
 
 export default function DocumentProcessing() {
   const fileInputRef = useRef(null);
+  const detailRef = useRef(null);
   const [documents, setDocuments] = useState([]);
   const [search, setSearch] = useState("");
   const [docType, setDocType] = useState("");
@@ -191,7 +192,7 @@ export default function DocumentProcessing() {
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+          <div className="divide-y divide-slate-100 max-h-[340px] lg:max-h-[540px] overflow-y-auto">
             {loading ? (
               <div className="flex justify-center py-12">
                 <Spinner />
@@ -202,7 +203,13 @@ export default function DocumentProcessing() {
               filtered.map((doc) => (
                 <button
                   key={doc.id}
-                  onClick={() => setSelected(doc)}
+                  type="button"
+                  onClick={() => {
+                    setSelected(doc);
+                    if (window.innerWidth < 1024) {
+                      setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                    }
+                  }}
                   className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
                     selected?.id === doc.id ? "bg-indigo-50 border-l-2 border-indigo-500" : ""
                   }`}
@@ -224,18 +231,18 @@ export default function DocumentProcessing() {
         </div>
 
         {/* Document detail */}
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div ref={detailRef} className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm min-w-0">
           {!selected ? (
             <div className="flex items-center justify-center h-64">
               <EmptyState icon="📄" title="Select or upload a PDF" description="Upload a PDF invoice, contract, or report to extract structured fields." />
             </div>
           ) : (
-            <div className="p-6 space-y-5">
+            <div className="p-4 sm:p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <span className="text-3xl">{DOC_ICONS[selected.document_type] || "📄"}</span>
-                  <div>
-                    <h3 className="text-base font-semibold text-slate-900">{selected.filename}</h3>
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="text-3xl flex-shrink-0">{DOC_ICONS[selected.document_type] || "📄"}</span>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold text-slate-900 break-words">{selected.filename}</h3>
                     <div className="flex flex-wrap gap-2 mt-2 items-center">
                       <Badge className={STATUS_COLORS[selected.status]}>{selected.status}</Badge>
                       <Badge className="bg-violet-100 text-violet-700 border-violet-200">
@@ -267,7 +274,7 @@ export default function DocumentProcessing() {
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
                     Extracted Fields
                   </p>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {Object.entries(selected.extracted_fields)
                       .filter(([_, v]) => v !== null && v !== undefined && v !== "" && !Array.isArray(v))
                       .map(([key, val]) => (

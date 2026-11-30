@@ -166,17 +166,21 @@ export default function TaskManagement() {
       </div>
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
-        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
-          <SectionHeader title="All Tasks" />
-          <div className="flex flex-wrap gap-2 flex-1 justify-end">
-            <div className="w-48">
-              <SearchInput value={search} onChange={setSearch} placeholder="Search tasks…" />
-            </div>
-            <SelectFilter value={status} onChange={setStatus} options={STATUS_OPTIONS} placeholder="All statuses" />
-            <SelectFilter value={priority} onChange={setPriority} options={PRIORITY_OPTIONS} placeholder="All priorities" />
+        <div className="p-4 border-b border-slate-100 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm sm:text-base font-semibold text-slate-900">All Tasks</h2>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               + Create Task
             </Button>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="w-full sm:w-56">
+              <SearchInput value={search} onChange={setSearch} placeholder="Search tasks…" />
+            </div>
+            <div className="grid grid-cols-2 sm:flex gap-2">
+              <SelectFilter value={status} onChange={setStatus} options={STATUS_OPTIONS} placeholder="All statuses" />
+              <SelectFilter value={priority} onChange={setPriority} options={PRIORITY_OPTIONS} placeholder="All priorities" />
+            </div>
           </div>
         </div>
 
@@ -189,67 +193,72 @@ export default function TaskManagement() {
             <EmptyState icon="✅" title="No tasks found" description="Create a task or run a workflow to auto-generate tasks." />
           ) : (
             filtered.map((task) => (
-              <div key={task.id} className="px-5 py-4 flex items-start gap-4 hover:bg-slate-50 transition-colors">
-                <div
-                  className={`h-2 w-2 rounded-full mt-2 flex-shrink-0 ${
-                    task.priority === "Critical"
-                      ? "bg-red-500"
-                      : task.priority === "High"
-                      ? "bg-orange-400"
-                      : task.priority === "Medium"
-                      ? "bg-yellow-400"
-                      : "bg-green-400"
-                  }`}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start gap-2">
-                    <p
-                      className={`text-sm font-medium ${
-                        task.status === "Completed" ? "line-through text-slate-400" : "text-slate-800"
-                      }`}
-                    >
-                      {task.title}
-                    </p>
-                    {task.source_type === "workflow" && (
-                      <span className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
-                        Auto
-                      </span>
+              <div key={task.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 hover:bg-slate-50 transition-colors">
+                <div className="flex items-start gap-3 flex-1 min-w-0">
+                  <div
+                    className={`h-2 w-2 rounded-full mt-2 flex-shrink-0 ${
+                      task.priority === "Critical"
+                        ? "bg-red-500"
+                        : task.priority === "High"
+                        ? "bg-orange-400"
+                        : task.priority === "Medium"
+                        ? "bg-yellow-400"
+                        : "bg-green-400"
+                    }`}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start gap-2 flex-wrap">
+                      <p
+                        className={`text-sm font-medium break-words ${
+                          task.status === "Completed" ? "line-through text-slate-400" : "text-slate-800"
+                        }`}
+                      >
+                        {task.title}
+                      </p>
+                      {task.source_type === "workflow" && (
+                        <span className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
+                          Auto
+                        </span>
+                      )}
+                    </div>
+                    {task.description && (
+                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{task.description}</p>
                     )}
-                  </div>
-                  {task.description && (
-                    <p className="text-xs text-slate-500 mt-0.5 truncate">{task.description}</p>
-                  )}
-                  <div className="flex items-center gap-2 mt-2 flex-wrap">
-                    <Badge className={PRIORITY_COLORS[task.priority]}>{task.priority}</Badge>
-                    <span className="text-xs text-slate-400">{task.department}</span>
-                    <span className="text-xs text-slate-400">· {relativeTime(task.created_at)}</span>
-                    {task.due_date && (
-                      <span className="text-xs text-amber-600">
-                        · Due {new Date(task.due_date).toLocaleDateString()}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2 mt-2 flex-wrap">
+                      <Badge className={PRIORITY_COLORS[task.priority]}>{task.priority}</Badge>
+                      <span className="text-xs text-slate-400">{task.department}</span>
+                      <span className="text-xs text-slate-400">· {relativeTime(task.created_at)}</span>
+                      {task.due_date && (
+                        <span className="text-xs text-amber-600">
+                          · Due {new Date(task.due_date).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-2 pl-5 sm:pl-0 flex-shrink-0">
                   <Badge className={STATUS_COLORS[task.status]}>{task.status}</Badge>
-                  <select
-                    value={task.status}
-                    onChange={(e) => updateStatus(task.id, e.target.value)}
-                    className="text-xs border border-slate-200 rounded-md bg-white px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-600"
-                  >
-                    {STATUS_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    onClick={() => deleteTask(task.id)}
-                    title="Delete task"
-                    className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors text-xs"
-                  >
-                    🗑
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={task.status}
+                      onChange={(e) => updateStatus(task.id, e.target.value)}
+                      className="text-xs border border-slate-200 rounded-md bg-white px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-600"
+                    >
+                      {STATUS_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => deleteTask(task.id)}
+                      title="Delete task"
+                      className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors text-xs"
+                    >
+                      🗑
+                    </button>
+                  </div>
                 </div>
               </div>
             ))

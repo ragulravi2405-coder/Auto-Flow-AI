@@ -213,9 +213,9 @@ export default function Settings() {
             <div className="h-12 w-12 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
               {(user?.name || "U")[0].toUpperCase()}
             </div>
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{user?.name}</p>
-              <p className="text-xs text-slate-500">{user?.email}</p>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 truncate">{user?.name}</p>
+              <p className="text-xs text-slate-500 break-all">{user?.email}</p>
               <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium mt-1 inline-block capitalize">
                 {user?.role || "employee"}
               </span>

@@ -35,19 +35,19 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 flex items-center justify-center p-4">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-slate-50 to-indigo-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
+        <div className="text-center mb-5 sm:mb-6">
           <img
             src="/logo.png"
             alt="AI AutoFlow"
-            className="h-24 w-auto mx-auto object-contain mix-blend-multiply mb-2"
+            className="h-20 sm:h-24 w-auto mx-auto object-contain mix-blend-multiply mb-2"
           />
           <h1 className="text-xl font-bold text-slate-900">Create Account</h1>
           <p className="text-sm text-slate-500 mt-1">Join your AutoFlow AI workspace</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             {[
               { key: "name", label: "Full Name", type: "text", placeholder: "Jane Smith", minLength: 2 },

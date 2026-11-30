@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   SectionHeader,
   Button,
@@ -35,6 +35,7 @@ const DEPARTMENTS = [
 ];
 
 export default function EmailIntelligence() {
+  const detailRef = useRef(null);
   const [search, setSearch] = useState("");
   const [urgency, setUrgency] = useState("");
   const [category, setCategory] = useState("");
@@ -238,14 +239,14 @@ export default function EmailIntelligence() {
             />
             <div className="space-y-2">
               <SearchInput value={search} onChange={setSearch} placeholder="Search emails…" />
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <SelectFilter value={urgency} onChange={setUrgency} options={URGENCY_OPTIONS} placeholder="All urgency" />
                 <SelectFilter value={category} onChange={setCategory} options={CATEGORY_OPTIONS} placeholder="All categories" />
               </div>
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+          <div className="divide-y divide-slate-100 max-h-[340px] lg:max-h-[600px] overflow-y-auto">
             {loading ? (
               <div className="flex justify-center py-12">
                 <Spinner />
@@ -256,7 +257,13 @@ export default function EmailIntelligence() {
               filtered.map((email) => (
                 <button
                   key={email.id}
-                  onClick={() => setSelected(email)}
+                  type="button"
+                  onClick={() => {
+                    setSelected(email);
+                    if (window.innerWidth < 1024) {
+                      setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                    }
+                  }}
                   className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
                     selected?.id === email.id ? "bg-indigo-50 border-l-2 border-indigo-500" : ""
                   }`}
@@ -277,16 +284,16 @@ export default function EmailIntelligence() {
         </div>
 
         {/* Email detail */}
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div ref={detailRef} className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm min-w-0">
           {!selected ? (
             <div className="flex items-center justify-center h-64">
               <EmptyState icon="✉️" title="Select an email" description="Click an email from the list to view Groq AI analysis." />
             </div>
           ) : (
-            <div className="p-6 space-y-5">
+            <div className="p-4 sm:p-6 space-y-5">
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-semibold text-slate-900">{selected.subject}</h3>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="text-base font-semibold text-slate-900 break-words">{selected.subject}</h3>
                   {selected.ai_provider && (
                     <Badge className="bg-violet-50 text-violet-700 border-violet-200">
                       AI: {selected.ai_provider}

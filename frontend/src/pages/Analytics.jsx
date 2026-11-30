@@ -165,27 +165,29 @@ export default function Analytics() {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm min-w-0">
           <SectionHeader title="Email Category Distribution" />
           {emailCategories.every((c) => c.count === 0) ? (
             <EmptyState icon="📊" title="No classified emails yet" description="Process emails to populate category analytics." />
           ) : (
-            <div className="flex items-center gap-4">
-              <ResponsiveContainer width="50%" height={180}>
-                <PieChart>
-                  <Pie data={emailCategories} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={2} dataKey="count">
-                    {emailCategories.map((e, i) => (
-                      <Cell key={i} fill={e.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="flex-1 space-y-2">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="w-full sm:w-1/2">
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie data={emailCategories} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={2} dataKey="count">
+                      {emailCategories.map((e, i) => (
+                        <Cell key={i} fill={e.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="w-full sm:flex-1 space-y-2">
                 {emailCategories.map((c) => (
                   <div key={c.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5">
-                      <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
+                      <div className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: c.color }} />
                       <span className="text-slate-600">{c.name}</span>
                     </div>
                     <span className="font-semibold text-slate-800">{c.count}</span>
@@ -198,24 +200,26 @@ export default function Analytics() {
       </div>
 
       {/* Charts row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm min-w-0">
           <SectionHeader title="Task Status Breakdown" />
           {taskStatusData.every((t) => t.value === 0) ? (
             <EmptyState icon="✅" title="No tasks recorded yet" description="Create tasks or run workflows to track progress." />
           ) : (
-            <div className="flex items-center gap-6">
-              <ResponsiveContainer width="45%" height={160}>
-                <PieChart>
-                  <Pie data={taskStatusData} cx="50%" cy="50%" innerRadius={35} outerRadius={65} paddingAngle={2} dataKey="value">
-                    {taskStatusData.map((e, i) => (
-                      <Cell key={i} fill={e.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="flex-1 space-y-2">
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+              <div className="w-full sm:w-[45%]">
+                <ResponsiveContainer width="100%" height={160}>
+                  <PieChart>
+                    <Pie data={taskStatusData} cx="50%" cy="50%" innerRadius={35} outerRadius={65} paddingAngle={2} dataKey="value">
+                      {taskStatusData.map((e, i) => (
+                        <Cell key={i} fill={e.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="w-full sm:flex-1 space-y-2">
                 {taskStatusData.map((t) => (
                   <div key={t.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">

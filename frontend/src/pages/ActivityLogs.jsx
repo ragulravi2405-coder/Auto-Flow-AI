@@ -91,26 +91,30 @@ export default function ActivityLogs() {
       )}
 
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
-        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 flex-1">
-            <SectionHeader title="Activity Logs" />
-            {unreadCount > 0 && (
-              <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">
-                {unreadCount} unread
-              </span>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <div className="w-48">
-              <SearchInput value={search} onChange={setSearch} placeholder="Search logs…" />
+        <div className="p-4 border-b border-slate-100 space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-semibold text-slate-900">Activity Logs</h2>
+              {unreadCount > 0 && (
+                <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">
+                  {unreadCount} unread
+                </span>
+              )}
             </div>
-            <SelectFilter value={severity} onChange={setSeverity} options={SEV_OPTIONS} placeholder="All severity" />
-            <SelectFilter value={resType} onChange={setResType} options={TYPE_OPTIONS} placeholder="All types" />
             {unreadCount > 0 && (
               <Button size="sm" variant="secondary" onClick={markAllRead}>
                 Mark all read
               </Button>
             )}
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="w-full sm:w-56">
+              <SearchInput value={search} onChange={setSearch} placeholder="Search logs…" />
+            </div>
+            <div className="grid grid-cols-2 sm:flex gap-2">
+              <SelectFilter value={severity} onChange={setSeverity} options={SEV_OPTIONS} placeholder="All severity" />
+              <SelectFilter value={resType} onChange={setResType} options={TYPE_OPTIONS} placeholder="All types" />
+            </div>
           </div>
         </div>
 

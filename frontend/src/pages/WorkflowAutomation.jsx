@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   SectionHeader,
   Button,
@@ -30,6 +30,7 @@ const TRIGGER_LABELS = {
 };
 
 export default function WorkflowAutomation() {
+  const detailRef = useRef(null);
   const [workflows, setWorkflows] = useState([]);
   const [logs, setLogs] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -219,7 +220,7 @@ export default function WorkflowAutomation() {
               }
             />
           </div>
-          <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+          <div className="divide-y divide-slate-100 max-h-[320px] lg:max-h-[540px] overflow-y-auto">
             {loading ? (
               <div className="flex justify-center py-12">
                 <Spinner />
@@ -230,7 +231,13 @@ export default function WorkflowAutomation() {
               workflows.map((wf) => (
                 <button
                   key={wf.id}
-                  onClick={() => setSelected(wf)}
+                  type="button"
+                  onClick={() => {
+                    setSelected(wf);
+                    if (window.innerWidth < 1024) {
+                      setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+                    }
+                  }}
                   className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
                     selected?.id === wf.id ? "bg-indigo-50 border-l-2 border-indigo-500" : ""
                   }`}
@@ -248,16 +255,16 @@ export default function WorkflowAutomation() {
         </div>
 
         {/* Workflow detail */}
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div ref={detailRef} className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm min-w-0">
           {!selected ? (
             <div className="flex items-center justify-center h-64">
               <EmptyState icon="⚙️" title="Select a workflow" description="Click a workflow to view its rules and execute it." />
             </div>
           ) : (
-            <div className="p-6 space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">{selected.name}</h3>
+            <div className="p-4 sm:p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-slate-900 break-words">{selected.name}</h3>
                   {selected.description && <p className="text-xs text-slate-500 mt-0.5">{selected.description}</p>}
                   <p className="text-xs text-slate-400 mt-1">
                     {selected.execution_count} total executions
@@ -400,7 +407,7 @@ export default function WorkflowAutomation() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               className="border border-slate-200 rounded-lg px-2.5 py-2 text-xs"
               placeholder="Field (e.g. category)"
@@ -437,7 +444,7 @@ export default function WorkflowAutomation() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               className="border border-slate-200 rounded-lg px-2.5 py-2 text-xs"
               placeholder="Task title / Notification text"
