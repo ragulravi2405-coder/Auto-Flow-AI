@@ -79,6 +79,7 @@ def create_app() -> FastAPI:
         return {
             "status": "healthy" if db_ok else "degraded",
             "database": "connected" if db_ok else "unreachable",
+            "database_error": None if db_ok else db_manager.last_error,
             "mongodb_uri_configured": uri_is_remote,
             "ai_configured": bool(settings.GROQ_API_KEY),
             "environment": settings.APP_ENV,
