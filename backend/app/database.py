@@ -1,4 +1,5 @@
-from typing import Optional
+from typing import Any, Dict, Optional
+import certifi
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo import ASCENDING, DESCENDING
 
@@ -18,9 +19,14 @@ class DatabaseManager:
     async def connect(self) -> None:
         """Initialize Motor client, verify connectivity, and ensure indexes."""
         settings = get_settings()
+        client_kwargs: Dict[str, Any] = {"serverSelectionTimeoutMS": 5000}
+        uri_lower = settings.MONGODB_URI.lower()
+        if "mongodb+srv://" in uri_lower or "ssl=true" in uri_lower or "tls=true" in uri_lower:
+            client_kwargs["tlsCAFile"] = certifi.where()
+
         self.client = AsyncIOMotorClient(
             settings.MONGODB_URI,
-            serverSelectionTimeoutMS=5000,
+            **client_kwargs,
         )
         self.db = self.client[settings.MONGODB_DB_NAME]
         try:
