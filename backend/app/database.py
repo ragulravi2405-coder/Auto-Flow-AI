@@ -39,9 +39,9 @@ class DatabaseManager:
         if "mongodb+srv://" in uri_lower or "ssl=true" in uri_lower or "tls=true" in uri_lower:
             client_kwargs["tlsCAFile"] = certifi.where()
 
-        self.client = AsyncIOMotorClient(uri, **client_kwargs)
-        self.db = self.client[settings.MONGODB_DB_NAME]
         try:
+            self.client = AsyncIOMotorClient(uri, **client_kwargs)
+            self.db = self.client[settings.MONGODB_DB_NAME]
             await self.client.admin.command("ping")
             await self.ensure_indexes()
             self.last_error = None
@@ -49,7 +49,7 @@ class DatabaseManager:
         except Exception as exc:
             self.last_error = _sanitize_error(exc)
             logger.warning(
-                "MongoDB ping failed during startup (%s). Database operations will fail until MongoDB is reachable.",
+                "MongoDB connection failed during startup (%s). Database operations will fail until MongoDB is reachable.",
                 self.last_error,
             )
 

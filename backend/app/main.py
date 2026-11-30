@@ -75,13 +75,21 @@ def create_app() -> FastAPI:
     @app.get("/health", tags=["Health"])
     async def health_check():
         db_ok = await db_manager.ping()
-        uri_is_remote = not settings.MONGODB_URI.startswith("mongodb://localhost")
+        uri = (settings.MONGODB_URI or "").strip()
+        uri_is_valid_remote = (
+            bool(uri)
+            and not uri.startswith("mongodb://localhost")
+            and "example.mongodb.net" not in uri
+            and "<username>" not in uri
+        )
+        groq_key = (settings.GROQ_API_KEY or "").strip()
+        ai_is_real = bool(groq_key) and not groq_key.startswith("your-")
         return {
             "status": "healthy" if db_ok else "degraded",
             "database": "connected" if db_ok else "unreachable",
             "database_error": None if db_ok else db_manager.last_error,
-            "mongodb_uri_configured": uri_is_remote,
-            "ai_configured": bool(settings.GROQ_API_KEY),
+            "mongodb_uri_configured": uri_is_valid_remote,
+            "ai_configured": ai_is_real,
             "environment": settings.APP_ENV,
         }
 
