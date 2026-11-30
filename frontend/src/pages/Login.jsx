@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import api from "../services/api";
+import api, { extractApiError } from "../services/api";
 
 export default function Login() {
   const { login, register } = useAuth();
@@ -20,8 +20,10 @@ export default function Login() {
       navigate("/");
     } catch (err) {
       setError(
-        err?.response?.data?.detail ||
-          "Could not sign in. Verify your credentials and ensure the backend server is running."
+        extractApiError(
+          err,
+          "Could not sign in. Verify your credentials and try again."
+        )
       );
     } finally {
       setLoading(false);
@@ -57,8 +59,10 @@ export default function Login() {
       navigate("/");
     } catch (err) {
       setError(
-        err?.response?.data?.detail ||
-          "Backend server unreachable. Make sure FastAPI is running on port 8000."
+        extractApiError(
+          err,
+          "Could not reach the backend server. Please wait a moment and try again."
+        )
       );
     } finally {
       setQuickLoading(false);

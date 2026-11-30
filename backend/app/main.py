@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
 
 from app.api.activity import router as activity_router
 from app.api.analytics import router as analytics_router
@@ -14,6 +16,11 @@ from app.database import db_manager
 from app.utils.logger import get_logger
 
 logger = get_logger("autoflow.main")
+
+DEFAULT_CORS_ORIGIN_REGEX = (
+    r"^https://([a-zA-Z0-9-]+\.)?(onrender\.com|vercel\.app)$"
+    r"|^http://(localhost|127\.0\.0\.1)(:\d+)?$"
+)
 
 
 @asynccontextmanager
@@ -38,10 +45,24 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
+        allow_origin_regex=DEFAULT_CORS_ORIGIN_REGEX,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(PyMongoError)
+    async def pymongo_exception_handler(_request: Request, exc: PyMongoError):
+        logger.error("MongoDB operation failed: %s", type(exc).__name__)
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": (
+                    "Database is currently unreachable. Verify MONGODB_URI in Render "
+                    "and ensure MongoDB Atlas Network Access allows 0.0.0.0/0."
+                )
+            },
+        )
 
     @app.get("/", tags=["Health"])
     async def root():
@@ -54,9 +75,11 @@ def create_app() -> FastAPI:
     @app.get("/health", tags=["Health"])
     async def health_check():
         db_ok = await db_manager.ping()
+        uri_is_remote = not settings.MONGODB_URI.startswith("mongodb://localhost")
         return {
             "status": "healthy" if db_ok else "degraded",
             "database": "connected" if db_ok else "unreachable",
+            "mongodb_uri_configured": uri_is_remote,
             "ai_configured": bool(settings.GROQ_API_KEY),
             "environment": settings.APP_ENV,
         }

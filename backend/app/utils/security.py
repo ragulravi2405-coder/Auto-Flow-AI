@@ -9,9 +9,9 @@ from app.config import get_settings
 
 
 def hash_password(plain_password: str) -> str:
-    """Hash a plain-text password using bcrypt."""
+    """Hash a plain-text password using bcrypt (safely capped at bcrypt's 72-byte limit)."""
     salt = bcrypt.gensalt(rounds=12)
-    hashed = bcrypt.hashpw(plain_password.encode("utf-8"), salt)
+    hashed = bcrypt.hashpw(plain_password.encode("utf-8")[:72], salt)
     return hashed.decode("utf-8")
 
 
@@ -21,7 +21,7 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
         return False
     try:
         return bcrypt.checkpw(
-            plain_password.encode("utf-8"),
+            plain_password.encode("utf-8")[:72],
             password_hash.encode("utf-8"),
         )
     except ValueError:
