@@ -1,0 +1,79 @@
+from typing import Optional
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+from pymongo import ASCENDING, DESCENDING
+
+from app.config import get_settings
+from app.utils.logger import get_logger
+
+logger = get_logger("autoflow.database")
+
+
+class DatabaseManager:
+    """Manages MongoDB Motor client lifecycle and collection indexes."""
+
+    def __init__(self) -> None:
+        self.client: Optional[AsyncIOMotorClient] = None
+        self.db: Optional[AsyncIOMotorDatabase] = None
+
+    async def connect(self) -> None:
+        """Initialize Motor client, verify connectivity, and ensure indexes."""
+        settings = get_settings()
+        self.client = AsyncIOMotorClient(
+            settings.MONGODB_URI,
+            serverSelectionTimeoutMS=5000,
+        )
+        self.db = self.client[settings.MONGODB_DB_NAME]
+        try:
+            await self.client.admin.command("ping")
+            await self.ensure_indexes()
+            logger.info("Connected to MongoDB database '%s'.", settings.MONGODB_DB_NAME)
+        except Exception as exc:
+            logger.warning(
+                "MongoDB ping failed during startup (%s). Database operations will fail until MongoDB is reachable.",
+                exc,
+            )
+
+    async def disconnect(self) -> None:
+        """Close the MongoDB client connection."""
+        if self.client is not None:
+            self.client.close()
+            self.client = None
+            self.db = None
+            logger.info("Disconnected from MongoDB.")
+
+    async def ping(self) -> bool:
+        """Return True when MongoDB responds to ping."""
+        if self.client is None:
+            return False
+        try:
+            await self.client.admin.command("ping")
+            return True
+        except Exception:
+            return False
+
+    async def ensure_indexes(self) -> None:
+        """Create required indexes across collections."""
+        if self.db is None:
+            return
+        await self.db.users.create_index([("email", ASCENDING)], unique=True)
+        await self.db.emails.create_index([("created_at", DESCENDING)])
+        await self.db.emails.create_index([("category", ASCENDING), ("urgency", ASCENDING)])
+        await self.db.documents.create_index([("created_at", DESCENDING)])
+        await self.db.workflows.create_index([("trigger_event", ASCENDING), ("is_active", ASCENDING)])
+        await self.db.workflow_logs.create_index([("executed_at", DESCENDING)])
+        await self.db.tasks.create_index([("status", ASCENDING), ("priority", ASCENDING)])
+        await self.db.tasks.create_index([("due_date", ASCENDING)])
+        await self.db.activity_logs.create_index([("created_at", DESCENDING)])
+
+    def get_database(self) -> AsyncIOMotorDatabase:
+        if self.db is None:
+            raise RuntimeError("Database has not been initialized.")
+        return self.db
+
+
+db_manager = DatabaseManager()
+
+
+def get_db() -> AsyncIOMotorDatabase:
+    """FastAPI dependency returning the active database instance."""
+    return db_manager.get_database()
